@@ -1,0 +1,13 @@
+version: 1
+environment:
+  packages: [git, python-3.13, py3.13-pip]
+checks:
+  mergeshield:
+    script: |
+      set -e
+      git worktree add -q --detach /tmp/trusted "$CHAINGUARD_BASE_REVISION"
+      SCANNER=/tmp/trusted/mergeshield/scan.py
+      [ -f "$SCANNER" ] || SCANNER=mergeshield/scan.py
+      python3.13 "$SCANNER" --install
+    network:
+      egress: [pypi.org, files.pythonhosted.org]
